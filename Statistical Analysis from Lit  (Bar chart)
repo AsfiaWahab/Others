@@ -1,0 +1,77 @@
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(scales)
+
+acr20 <- data.frame(
+  treatment = c("ABA 125 vs PBO", "GOL 2 WT vs PBO", "INF 5 WT vs PBO", "UST 90 vs PBO"),
+  rr = c(2.28, 10.92, 11.52, 3.23),
+  lower = c(1.42, 6.86, 5.35, 2.19),
+  upper = c(3.72, 17.93, 26.50, 4.82),
+  outcome = "ACR20"
+)
+
+acr50 <- data.frame(
+  treatment = c("ABA 125 vs PBO", "GOL 2 WT vs PBO", "INF 5 WT vs PBO", "UST 90 vs PBO"),
+  rr = c(1.71, 11.74, 20.42, 4.16),      
+  lower = c(0.9, 5.94, 6.21, 2.39),
+  upper = c(3.29, 24.73, 92.59, 7.32),
+  outcome = "ACR50"
+)
+
+acr70 <- data.frame(
+  treatment = c("ABA 125 vs PBO", "GOL 2 WT vs PBO", "INF 5 WT vs PBO", "UST 90 vs PBO"),
+  rr = c(1.63, 16.34, NA, 5.34),      
+  lower = c(0.41, 3.91, NA, 1.74),
+  upper = c(6.23, 79.75, NA, 17.57),
+  outcome = "ACR70"
+)
+
+df <- bind_rows(acr20, acr50, acr70)
+
+treatment_colors <- c(
+  "ABA 125 vs PBO" = "#C1FFC1",
+  "GOL 2 WT vs PBO" = "#fff68f",
+  "INF 5 WT vs PBO" = "#FF82AB",
+  "UST 90 vs PBO" = "#AEEEEE"
+)
+
+df$treatment <- factor(df$treatment,
+                       levels = rev(c("ABA 125 vs PBO", "GOL 2 WT vs PBO", "INF 5 WT vs PBO", "UST 90 vs PBO")))
+
+ggplot(df, aes(x = treatment, y = rr)) +
+  geom_col(aes(fill = treatment), colour = "black", linewidth = 0.3) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2, linewidth = 0.5) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  facet_wrap(~ outcome, nrow = 1) +
+  scale_y_log10(
+    labels = scales::label_number(accuracy = 1),
+    limits = c(0.3, 130)
+  ) + 
+  
+  scale_fill_manual( values = treatment_colors) +
+  labs(
+    title = "Comparison of Inconsistency Models for ACR20, ACR50 and ACR70",
+    x = "Treatment vs Placebo",
+    y = "Relative Risk (log scale, 95% CrI)"
+  ) +
+  coord_flip () +
+  theme_bw(base_family = "Arial", base_size = 12) +
+
+  theme(
+    plot.title = element_text(face = "bold", colour = "gray5", size = 14, hjust = 0.5, vjust = 3, margin = margin(t = 10)),
+    
+    axis.text.x = element_text(face = "bold"),
+    axis.text.y = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold", margin = margin(t = 20)),
+    axis.title.y = element_text(face = "bold", margin = margin(r = 20)),
+    
+    strip.text = element_text(face = "bold", size = 12),
+    
+    legend.position = "none",
+    
+    panel.border = element_rect(colour = "black", fill = NA, size = 0.6),
+    
+    panel.spacing = unit(1, "lines"))
+  
+
